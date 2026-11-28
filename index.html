@@ -1,0 +1,942 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F3B57">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="植物学单词">
+<title>植物学术语 · 背诵</title>
+<style>
+:root{
+  --bg:#F7F3EA;
+  --bg-glow:rgba(180,85,45,.10);
+  --card:#FFFFFF;
+  --card-2:#FDFBF6;
+  --ink:#1B2C3F;
+  --muted:#6B6459;
+  --soft:#948D80;
+  --line:#E7DFCF;
+  --line-soft:#F0E9DB;
+  --accent:#B4552D;
+  --accent-ink:#FFFFFF;
+  --ok:#3E6B52; --ok-soft:#E6F0E9; --ok-line:#C9DED1;
+  --warn:#A8741A; --warn-soft:#F7EDD8; --warn-line:#E9D8B4;
+  --bad:#A23B2A; --bad-soft:#F7E2DE; --bad-line:#EBC7C0;
+  --btn:#1F3B57;
+  --btn-ink:#FFFDF8;
+  --chip-bg:rgba(27,44,63,.055);
+  --seg-bg:rgba(27,44,63,.06);
+  --seg-active:#FFFFFF;
+  --seg-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 10px -6px rgba(31,59,87,.35);
+  --shadow:0 22px 45px -24px rgba(31,59,87,.45), 0 2px 6px rgba(31,59,87,.05);
+  --radius:22px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0E1319;
+    --bg-glow:rgba(226,145,102,.10);
+    --card:#161D26;
+    --card-2:#121821;
+    --ink:#EAF0F6;
+    --muted:#9CA8B5;
+    --soft:#77828E;
+    --line:#26303B;
+    --line-soft:#1D252E;
+    --accent:#E29166;
+    --accent-ink:#1A120C;
+    --ok:#8AC7A3; --ok-soft:#1A2A22; --ok-line:#2A4133;
+    --warn:#DDB878; --warn-soft:#2A2418; --warn-line:#3E3522;
+    --bad:#E9968A; --bad-soft:#2E1C1A; --bad-line:#452924;
+    --btn:#3B5068;
+    --btn-ink:#F4F7FA;
+    --chip-bg:rgba(255,255,255,.07);
+    --seg-bg:rgba(255,255,255,.06);
+    --seg-active:rgba(255,255,255,.12);
+    --seg-shadow:0 1px 2px rgba(0,0,0,.4);
+    --shadow:0 24px 50px -28px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.02);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 520px at 50% -220px, var(--bg-glow), transparent 62%),
+    var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:16px;line-height:1.6;
+  padding-bottom:env(safe-area-inset-bottom);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+
+/* 顶部今日进度条 */
+.todaybar{position:fixed;top:0;left:0;right:0;height:3px;background:transparent;z-index:30;pointer-events:none}
+.todaybar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#D98B5B);transition:width .45s cubic-bezier(.2,.7,.3,1)}
+
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line-soft)}
+.hd{display:flex;align-items:baseline;justify-content:space-between;padding:16px 0 10px;gap:12px}
+.hd h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.01em;white-space:nowrap}
+.hd .meta{font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+nav{display:flex;gap:4px;background:var(--seg-bg);padding:4px;border-radius:14px;margin-bottom:12px}
+nav button{
+  flex:1;border:0;background:transparent;color:var(--muted);
+  padding:9px 0;border-radius:10px;font-size:14px;font-weight:500;
+  cursor:pointer;transition:background .18s,color .18s,box-shadow .18s;
+  font-family:inherit;
+}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected="true"]{
+  background:var(--seg-active);color:var(--ink);box-shadow:var(--seg-shadow);
+}
+
+main{padding:18px 0 44px;min-height:62vh}
+
+/* 卡片 */
+.card{
+  position:relative;
+  background:linear-gradient(180deg,var(--card) 0%,var(--card-2) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:28px 24px 22px;box-shadow:var(--shadow);
+  text-align:center;
+}
+.card.anim{animation:cardIn .38s cubic-bezier(.2,.7,.3,1)}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.card.anim{animation:none}}
+
+.tag{
+  display:inline-block;font-size:11px;color:var(--soft);
+  letter-spacing:.16em;text-transform:uppercase;margin-bottom:16px;
+  padding:3px 10px;border:1px solid var(--line-soft);border-radius:999px;
+}
+.term{
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Songti SC",serif;
+  font-size:34px;line-height:1.22;margin:0 0 4px;
+  letter-spacing:-.012em;word-break:break-word;
+}
+.ipa{font-family:Georgia,"Songti SC",serif;color:var(--muted);font-size:13.5px;margin:0 0 6px;letter-spacing:.04em;word-break:break-all}
+.spk{
+  border:1px solid var(--line);background:var(--card);border-radius:999px;
+  width:38px;height:38px;font-size:15px;line-height:1;cursor:pointer;color:var(--muted);
+  margin:8px 0 14px;transition:transform .15s,border-color .15s,color .15s;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.spk:hover{border-color:var(--accent);color:var(--accent)}
+.spk:active{transform:scale(.94)}
+
+.hr{height:1px;background:var(--line-soft);margin:18px auto;max-width:88%}
+.zh{font-size:23px;font-weight:600;margin:4px 0 6px;letter-spacing:.01em}
+.brk{
+  font-size:12.5px;color:var(--soft);margin:0 auto;max-width:30em;
+  line-height:1.75;letter-spacing:.01em;
+}
+
+.egbox{margin:16px 0 2px;padding:2px 0 2px 14px;border-left:2px solid var(--line);text-align:left}
+.eg{
+  font-family:"Iowan Old Style","Palatino Linotype",Georgia,"Songti SC",serif;
+  font-size:15px;line-height:1.65;color:var(--ink);margin:0;opacity:.92;
+}
+.eg b{font-weight:700;color:var(--accent)}
+.egzh{font-size:12.5px;line-height:1.7;color:var(--muted);margin:6px 0 0}
+.egzh:before{content:"译　";color:var(--soft);font-size:11px;letter-spacing:.1em}
+
+.actions{display:flex;gap:10px;margin-top:20px}
+.btn{
+  flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);
+  border-radius:13px;padding:13px 10px;font-size:15px;font-weight:500;
+  cursor:pointer;transition:transform .12s,background .15s,border-color .15s,box-shadow .15s;
+  font-family:inherit;
+}
+.btn:hover{border-color:var(--accent)}
+.btn:active{transform:translateY(1px) scale(.995)}
+.btn.primary{background:var(--btn);color:var(--btn-ink);border-color:var(--btn);box-shadow:0 10px 22px -14px rgba(31,59,87,.9)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.again{background:var(--bad-soft);color:var(--bad);border-color:var(--bad-line)}
+.btn.fuzzy{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.btn.good{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-line)}
+
+.progress{display:flex;align-items:center;gap:10px;margin:16px 0 0;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:5px;border-radius:999px;background:var(--line-soft);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--accent),#D98B5B);transition:width .35s cubic-bezier(.2,.7,.3,1)}
+
+.empty{text-align:center;color:var(--muted);padding:30px 0 10px}
+.empty h2{font-size:22px;color:var(--ink);margin:0 0 10px;letter-spacing:.01em}
+.empty p{margin:0 0 4px;font-size:14px}
+.kbd{font-size:11.5px;color:var(--soft);text-align:center;margin-top:16px;letter-spacing:.02em}
+.kbd b{font-weight:600;color:var(--muted);background:var(--chip-bg);padding:1px 6px;border-radius:6px;margin:0 2px}
+
+input[type=text]{
+  width:100%;padding:15px 16px;font-size:19px;border-radius:14px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font-family:"Iowan Old Style",Georgia,serif;outline:none;
+  transition:border-color .15s,box-shadow .15s;letter-spacing:.01em;
+}
+input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.fb{font-size:13.5px;margin-top:12px;min-height:20px;letter-spacing:.01em}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.answer{margin-top:10px;font-size:15px;color:var(--ink)}
+.answer b{font-family:Georgia,serif;font-size:17px}
+
+/* 筛选 chips */
+.chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
+.chip{
+  border:1px solid transparent;background:var(--chip-bg);color:var(--muted);
+  font-size:12.5px;padding:6px 12px;border-radius:999px;cursor:pointer;
+  transition:background .15s,color .15s,transform .12s;font-family:inherit;
+}
+.chip:hover{color:var(--ink)}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+/* 统计 */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{
+  background:linear-gradient(180deg,var(--card),var(--card-2));
+  border:1px solid var(--line);border-radius:16px;padding:15px 16px;
+  box-shadow:0 10px 24px -22px rgba(31,59,87,.8);
+}
+.stat .k{font-size:10.5px;color:var(--soft);letter-spacing:.14em;text-transform:uppercase}
+.stat .v{font-size:28px;font-variant-numeric:tabular-nums;margin-top:4px;letter-spacing:-.01em}
+.stat .v small{font-size:13px;color:var(--soft);margin-left:2px;letter-spacing:0}
+
+.sec{margin-top:26px}
+.sec h3{font-size:11.5px;color:var(--soft);font-weight:600;letter-spacing:.12em;text-transform:uppercase;margin:0 0 12px}
+.srow{display:grid;grid-template-columns:58px 1fr 48px;align-items:center;gap:12px;margin:10px 0;font-size:13px}
+.srow .b{height:6px;border-radius:999px;background:var(--line-soft);overflow:hidden}
+.srow .b>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--ink),#3E5D7D);transition:width .4s}
+.srow .p{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+
+.days{display:flex;align-items:flex-end;gap:8px;height:92px;margin-top:12px}
+.days .d{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;font-size:10.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+.days .d i{display:block;width:100%;border-radius:5px 5px 3px 3px;background:linear-gradient(180deg,#D98B5B,var(--accent));min-height:3px;transition:height .4s}
+
+/* 设置区 */
+.syncbox{background:linear-gradient(180deg,var(--card),var(--card-2));border:1px solid var(--line);border-radius:16px;padding:16px}
+.fld{display:flex;align-items:center;gap:10px;margin:8px 0}
+.fld label{font-size:12px;color:var(--soft);width:54px;flex:none;letter-spacing:.06em}
+.fld input{
+  padding:11px 13px;font-size:14px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:11px;
+  flex:1;min-width:0;outline:none;transition:border-color .15s,box-shadow .15s;
+}
+.fld input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.fld select{
+  padding:10px 12px;font-size:14px;border-radius:11px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);flex:1;min-width:0;font-family:inherit;outline:none;
+}
+.fld input[type=range]{accent-color:var(--accent);background:transparent;border:0;padding:0}
+
+.footer{margin-top:30px;font-size:12px;color:var(--soft);text-align:center;line-height:1.9}
+.link{border:none;background:none;color:var(--accent);font-size:12px;cursor:pointer;text-decoration:none;border-bottom:1px solid transparent;padding:0}
+.link:hover{border-bottom-color:var(--accent)}
+.hide{display:none !important}
+
+@media (max-width:420px){
+  .wrap{padding:0 16px}
+  .term{font-size:28px}
+  .zh{font-size:20px}
+  .card{padding:24px 18px 20px}
+  .hd h1{font-size:15px}
+  .hd .meta{font-size:11px}
+}
+
+</style>
+</head>
+<body>
+<div class="todaybar" aria-hidden="true"><i id="todayBar"></i></div>
+<header>
+  <div class="wrap">
+    <div class="hd">
+      <h1>植物学术语 · 216</h1>
+      <div class="meta" id="metaLine">—</div>
+    </div>
+    <nav role="tablist">
+      <button role="tab" id="tab-study" aria-selected="true">学习</button>
+      <button role="tab" id="tab-test" aria-selected="false">拼写</button>
+      <button role="tab" id="tab-stats" aria-selected="false">进度</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 学习 -->
+  <section id="view-study">
+    <div class="chips" id="scopeChips"></div>
+    <div class="card" id="studyCard">
+      <div class="tag" id="sTag">—</div>
+      <div class="term" id="sTerm">—</div>
+      <div class="ipa" id="sIpa"></div>
+      <button class="spk" id="sSpeak" title="朗读">🔊</button>
+      <div id="sAnswer" class="hide">
+        <div class="hr"></div>
+        <div class="zh" id="sZh"></div>
+        <p class="brk" id="sBrk"></p>
+        <div class="egbox">
+          <p class="eg" id="sEg"></p>
+          <p class="egzh" id="sEgZh"></p>
+        </div>
+      </div>
+      <div class="actions" id="sActions">
+        <button class="btn primary" id="btnReveal">显示答案　空格</button>
+      </div>
+    </div>
+    <div class="progress">
+      <span id="sIdx">0 / 0</span>
+      <div class="bar"><i id="sBar"></i></div>
+      <span id="sLeft"></span>
+    </div>
+    <div class="kbd">快捷键：<b>空格</b> 显示答案　<b>1</b> 不认识　<b>2</b> 模糊　<b>3</b> 会了</div>
+  </section>
+
+  <!-- 拼写 -->
+  <section id="view-test" class="hide">
+    <div class="card" id="testCard">
+      <div class="tag" id="tTag">—</div>
+      <div class="zh" id="tZh" style="font-size:24px">—</div>
+      <p class="brk" id="tHint" style="margin-top:8px"></p>
+      <div class="hr"></div>
+      <input type="text" id="tInput" placeholder="输入英文术语" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="fb" id="tFb"></div>
+      <div class="answer hide" id="tAnswer"></div>
+      <div class="actions">
+        <button class="btn primary" id="tSubmit">提交　回车</button>
+        <button class="btn hide" id="tNext">下一题　回车</button>
+      </div>
+    </div>
+    <div class="progress">
+      <span id="tIdx">0 / 0</span>
+      <div class="bar"><i id="tBar"></i></div>
+      <span id="tScore"></span>
+    </div>
+    <div class="kbd">提示栏是每个单词的首字母；实在写不出，提交空答案会显示正确写法。</div>
+  </section>
+
+  <!-- 进度 -->
+  <section id="view-stats" class="hide">
+    <div class="grid2">
+      <div class="stat"><div class="k">已学</div><div class="v" id="stLearned">0<small>/216</small></div></div>
+      <div class="stat"><div class="k">已掌握</div><div class="v" id="stMastered">0<small>/216</small></div></div>
+      <div class="stat"><div class="k">今日待复习</div><div class="v" id="stDue">0</div></div>
+      <div class="stat"><div class="k">连续打卡</div><div class="v" id="stStreak">0<small>天</small></div></div>
+    </div>
+    <div class="sec">
+      <h3>各板块进度（深色＝掌握，浅色＝学过）</h3>
+      <div id="secBars"></div>
+    </div>
+    <div class="sec">
+      <h3>最近 7 天</h3>
+      <div class="days" id="days"></div>
+    </div>
+    <div class="sec" id="syncSec">
+      <h3>多设备同步（可选）</h3>
+      <div class="syncbox">
+        <div class="fld"><label>同步码</label><input id="syncCode" placeholder="自定，如 BOT216" maxlength="16" autocomplete="off"></div>
+        <div class="fld"><label>服务器</label><input id="syncServer" placeholder="http://192.168.1.5:8787" autocomplete="off"></div>
+        <div class="actions">
+          <button class="btn primary" id="btnSync">立即同步</button>
+          <button class="btn" id="btnExport">导出</button>
+          <button class="btn" id="btnImport">导入</button>
+        </div>
+        <div class="fb" id="syncStatus">没设置同步码时，进度只留在这台设备；导出/导入可手动搬家。</div>
+        <input type="file" id="fileImport" accept="application/json,.json" class="hide">
+      </div>
+    </div>
+    <div class="sec" id="voiceSec">
+      <h3>朗读设置</h3>
+      <div class="syncbox">
+        <div class="fld"><label>语音</label><select id="voiceSel"></select></div>
+        <div class="fld"><label>口音</label><select id="langSel">
+          <option value="en-GB">英式 English (UK)</option>
+          <option value="en-US">美式 English (US)</option>
+          <option value="en-AU">澳式 English (AU)</option>
+        </select></div>
+        <div class="fld"><label>语速</label><input type="range" id="rateSel" min="0.5" max="1.2" step="0.05"><span id="rateVal" style="font-size:12.5px;color:var(--soft)"></span></div>
+        <div class="actions">
+          <button class="btn" id="btnTry">试听</button>
+          <button class="btn" id="btnVoiceHint">没有英语语音？</button>
+        </div>
+        <div class="fb" id="voiceStatus"></div>
+      </div>
+    </div>
+    <div class="footer">
+      <button class="link" id="btnReset">清空全部进度</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const DATA = [["botany","ˈbɒtəni","植物学","botane（希腊语：草、牧草）",0,"**Botany** is the branch of biology that studies plants, from cells to ecosystems.","植物学是研究植物的生物学分支，从细胞到生态系统。"],["cell","sel","细胞","cella（拉丁语：小室）",0,"The **cell** is the basic structural and functional unit of every plant.","细胞是植物结构和功能的基本单位。"],["cell wall","sel wɔːl","细胞壁","cell + wall",0,"The **cell wall** gives the plant cell its shape and protects it from mechanical stress.","细胞壁赋予植物细胞形状，并保护它免受机械压力。"],["middle lamella","ˈmɪdl ləˈmelə","胞间层","lamella 薄片、薄层",0,"The **middle lamella** is the thin layer that cements two adjacent cells together.","胞间层是把两个相邻细胞黏合在一起的薄层。"],["pectin","ˈpektɪn","果胶","pektos（希腊语：凝固）",0,"**Pectin** is the main component of the middle lamella and keeps cells glued together.","果胶是胞间层的主要成分，把细胞黏在一起。"],["adhesion","ədˈhiːʒn","黏附（作用）","ad-（向）+ haerere（粘）",0,"**Adhesion** between water and the cell wall helps water climb through the xylem.","水与细胞壁之间的黏附作用帮助水在木质部中向上爬升。"],["primary cell wall","ˈpraɪməri sel wɔːl","初生壁","primary 初生的",0,"The **primary cell wall** is thin and flexible, so young cells can still expand.","初生壁薄而有弹性，因此幼嫩的细胞仍能扩展。"],["secondary cell wall","ˈsekəndri sel wɔːl","次生壁","secondary 次生的",0,"A **secondary cell wall** forms after growth stops and is often lignified.","次生壁在生长停止后形成，常常木质化。"],["cellulose","ˈseljuləʊs","纤维素","cell + -ose（糖类后缀）",0,"**Cellulose** forms the framework of the cell wall and is the most abundant organic compound on Earth.","纤维素构成细胞壁的骨架，是地球上最丰富的有机化合物。"],["hemicellulose","ˌhemiˈseljuləʊs","半纤维素","hemi-（半）+ cellulose",0,"**Hemicellulose** cross-links cellulose microfibrils and adds strength to the wall.","半纤维素把纤维素微纤丝交联起来，增加壁的强度。"],["lignin","ˈlɪɡnɪn","木质素","lign-（木）+ -in（物质后缀）",0,"**Lignin** is deposited in the secondary wall and makes wood hard and water-resistant.","木质素沉积在次生壁中，使木材坚硬且防水。"],["pit","pɪt","纹孔","—",0,"A **pit** is a thin area of the secondary wall where water passes between neighbouring cells.","纹孔是次生壁上较薄的区域，水由此在相邻细胞间通过。"],["pit-field","ˈpɪt fiːld","纹孔场","pit + field（区域）",0,"**Pit-fields** are groups of small pits that connect adjacent parenchyma cells.","纹孔场由多个小纹孔组成，连接相邻的薄壁细胞。"],["plasmodesma","ˌplæzməˈdezmə","胞间连丝","plasma（质）+ desma（束带）",0,"**Plasmodesmata** are fine channels that let molecules move directly between cells.","胞间连丝是让分子直接在细胞之间移动的细通道。"],["cytoplasm","ˈsaɪtəplæzəm","细胞质","cyto-（细胞）+ -plasm（质）",0,"The **cytoplasm** fills the cell and contains the organelles and dissolved substances.","细胞质充满细胞，内含细胞器和溶解的物质。"],["cytomembrane","ˌsaɪtəʊˈmembren","细胞膜","cyto- + membrane（膜）",0,"The **cytomembrane** controls which substances enter and leave the cell.","细胞膜控制物质进出细胞。"],["plastid","ˈplæstɪd","质体","-plast（成形物）+ -id",0,"**Plastids** are a family of organelles that includes chloroplasts and leucoplasts.","质体是一类细胞器，包括叶绿体和白色体。"],["chloroplast","ˈklɒrəplɑːst","叶绿体","chloro-（绿）+ -plast",0,"The **chloroplast** contains chlorophyll and is the site of photosynthesis.","叶绿体含叶绿素，是光合作用的场所。"],["mitochondrion","ˌmaɪtəˈkɒndriən","线粒体","mito-（丝）+ chondrion（颗粒）",0,"**Mitochondria** release energy from sugars during cellular respiration.","线粒体在细胞呼吸中释放糖类里的能量。"],["golgi apparatus","ˈɡɒldʒi ˌæpəˈreɪtəs","高尔基体","以 Camillo Golgi 命名；apparatus 装置",0,"The **Golgi apparatus** modifies and packages materials for secretion.","高尔基体对物质进行加工和包装，以供分泌。"],["endoplasmic reticulum (ER)","ˌendəʊˈplæzmɪk rɪˈtɪkjələm","内质网","endo-（内）+ plasmic（质的）+ reticulum（网）",0,"The **endoplasmic reticulum** forms a network of membranes for transport inside the cell.","内质网形成膜网络，在细胞内运输物质。"],["amitosis","ˌeɪmaɪˈtəʊsɪs","无丝分裂","a-（无）+ mitosis",0,"In **amitosis** the nucleus divides without spindle fibres.","无丝分裂时细胞核不形成纺锤丝就完成分裂。"],["mitosis","maɪˈtəʊsɪs","有丝分裂","mito-（丝）+ -osis（过程）",0,"**Mitosis** produces two daughter cells with the same chromosome number as the parent.","有丝分裂产生两个染色体数与母细胞相同的子细胞。"],["meiosis","maɪˈəʊsɪs","减数分裂","meiosis（希腊语：减少）",0,"**Meiosis** halves the chromosome number and produces haploid spores in plants.","减数分裂使染色体数减半，在植物中产生单倍体孢子。"],["differentiation","ˌdɪfərenʃiˈeɪʃn","分化","differentia（差异）+ -ation",0,"**Differentiation** turns identical cells into specialised tissues such as vessels.","分化使相同的细胞转变为导管等特化组织。"],["dedifferentiation","diːˌdɪfərenʃiˈeɪʃn","脱分化","de-（去除）+ differentiation",0,"**Dedifferentiation** allows mature cells to regain the ability to divide.","脱分化使成熟细胞重新获得分裂能力。"],["totipotency","təʊˈtɪpətənsi","全能性","totus（全部）+ potentia（能力）",0,"**Totipotency** means that a single living cell can develop into a whole plant.","全能性指单个活细胞可以发育成完整的植株。"],["programmed cell death (PCD)","ˈprəʊɡræmd sel deθ","程序性细胞死亡","programmed 程序性的",0,"**Programmed cell death** clears away cells during the formation of xylem vessels.","程序性细胞死亡在导管形成过程中清除细胞。"],["meristematic tissue","ˌmerɪstɪˈmætɪk ˈtɪʃuː","分生组织","meri-（分）+ -stema（束）+ -atic",1,"**Meristematic tissue** is made of small, thin-walled cells that divide continuously.","分生组织由体积小、壁薄、不断分裂的细胞组成。"],["apical meristem","ˈæpɪkl ˈmerɪstem","顶端分生组织","apex（顶）+ -ical",1,"The **apical meristem** at the root tip produces new cells for growth in length.","根尖的顶端分生组织产生新细胞，使根不断伸长。"],["lateral meristem","ˈlætərəl ˈmerɪstem","侧生分生组织","latus（侧）+ -al",1,"The vascular cambium is a **lateral meristem** that increases stem thickness.","维管形成层是侧生分生组织，使茎增粗。"],["intercalary meristem","ˌɪntəˈkæləri ˈmerɪstem","居间分生组织","intercalary（插入的）",1,"An **intercalary meristem** at the base of a grass leaf allows the blade to regrow.","禾本科叶基部的居间分生组织使叶片能够再生。"],["promeristem","prəʊˈmerɪstem","原分生组织","pro-（原、前）+ meristem",1,"The **promeristem** is the initial region from which all other meristems derive.","原分生组织是最初的区域，其他分生组织都由它而来。"],["primary meristem","ˈpraɪməri ˈmerɪstem","初生分生组织","primary 初生的",1,"**Primary meristems** give rise to the primary body of a young plant.","初生分生组织形成幼株的初生结构。"],["secondary meristem","ˈsekəndri ˈmerɪstem","次生分生组织","secondary 次生的",1,"**Secondary meristems** arise from mature tissues and produce secondary growth.","次生分生组织由成熟组织恢复分裂而来，产生次生生长。"],["protoderm","ˈprəʊtədɜːm","原表皮","proto-（原）+ -derm（皮）",1,"The **protoderm** is the outermost layer of the promeristem and becomes the epidermis.","原表皮是原分生组织最外面的一层，发育为表皮。"],["procambium","prəʊˈkæmbiəm","原形成层","pro- + cambium（形成层）",1,"The **procambium** develops into the vascular bundles of the stem.","原形成层发育为茎中的维管束。"],["ground meristem","ɡraʊnd ˈmerɪstem","基本分生组织","ground（基本）+ meristem",1,"The **ground meristem** forms the cortex and the pith.","基本分生组织形成皮层和髓。"],["mature tissue","məˈtʃʊə ˈtɪʃuː","成熟组织","mature 成熟的",1,"**Mature tissue** has finished dividing and taken on a specific function.","成熟组织已停止分裂，并承担特定功能。"],["protective tissue","prəˈtektɪv ˈtɪʃuː","保护组织","protect + -ive",1,"**Protective tissue** such as the epidermis limits water loss and blocks pathogens.","保护组织如表皮能减少水分散失、阻挡病原体。"],["epidermis","ˌepɪˈdɜːmɪs","表皮","epi-（上）+ dermis（皮）",1,"The **epidermis** is the single outer layer of cells covering leaves and young stems.","表皮是覆盖叶片和幼茎的一层外层细胞。"],["periderm","ˈperɪdɜːm","周皮","peri-（周）+ -derm",1,"The **periderm** replaces the epidermis in stems that grow thicker each year.","周皮在逐年增粗的茎中取代表皮。"],["parenchyma","pəˈreŋkɪmə","薄壁组织","para-（旁）+ -chyma（灌注物）",1,"**Parenchyma** cells are thin-walled and carry out photosynthesis and storage.","薄壁细胞壁薄，进行光合作用和贮藏。"],["collenchyma","kəˈleŋkɪmə","厚角组织","kolla（胶）+ -chyma",1,"**Collenchyma** has thickened corners and supports young, growing stems.","厚角组织在角隅处加厚，支持幼嫩生长的茎。"],["sclerenchyma","sklɪəˈreŋkɪmə","厚壁组织","skleros（硬）+ -chyma",1,"**Sclerenchyma** cells have thick, lignified walls and are dead at maturity.","厚壁组织细胞壁厚且木质化，成熟时死亡。"],["aerenchyma","eəˈreŋkɪmə","通气组织","aer-（空气）+ -chyma",1,"**Aerenchyma** provides air spaces that let marsh plants breathe under water.","通气组织提供气腔，使沼泽植物在水中也能呼吸。"],["fiber","ˈfaɪbə","纤维","fibra（拉丁语：丝）",1,"A **fiber** is a long, narrow sclerenchyma cell that strengthens the stem.","纤维是细长的厚壁细胞，增强茎的强度。"],["stone cell","stəʊn sel","石细胞","stone（石）+ cell",1,"**Stone cells** are short, extremely thick-walled cells found in pears and bark.","石细胞是短而壁极厚的细胞，见于梨和树皮。"],["vessel","ˈvesl","导管","vas（容器）",1,"A **vessel** is a wide tube of dead cells that conducts water up the stem.","导管是由死细胞构成的宽管，把水向上输送。"],["tracheid","ˈtreɪkiɪd","管胞","trachea（气管）+ -id",1,"**Tracheids** are narrow, tapered cells that conduct water in gymnosperm wood.","管胞是细长、两端尖的细胞，在裸子植物木材中输水。"],["sieve tube","sɪv tjuːb","筛管","sieve（筛）+ tube（管）",1,"**Sieve tubes** transport sugars from leaves to roots and growing points.","筛管把糖从叶运输到根和生长点。"],["companion cell","kəmˈpæniən sel","伴胞","companion（同伴）",1,"Each **companion cell** keeps its neighbouring sieve tube alive.","每个伴胞维持相邻筛管的生命活动。"],["sieve cell","sɪv sel","筛胞","sieve + cell",1,"**Sieve cells** perform the same job as sieve tubes in gymnosperms.","筛胞在裸子植物中承担与筛管相同的功能。"],["secretory tissue","sɪˈkriːtəri ˈtɪʃuː","分泌组织","secretio（分泌）+ -ory",1,"**Secretory tissue** releases substances such as resins, gums and nectar.","分泌组织释放树脂、树胶和花蜜等物质。"],["vascular tissue","ˈvæskjələ ˈtɪʃuː","维管组织","vas（管）+ -cular",1,"**Vascular tissue** consists of xylem and phloem and links root and shoot.","维管组织由木质部和韧皮部组成，连接根与茎。"],["xylem","ˈzaɪləm","木质部","xyl-（木）+ -em（组织）",1,"The **xylem** carries water and minerals from the roots to the leaves.","木质部把水和矿质从根运到叶。"],["phloem","ˈfləʊem","韧皮部","phloos（树皮）+ -em",1,"The **phloem** carries sugars made in the leaves to the rest of the plant.","韧皮部把叶中制造的糖运往植物的其他部分。"],["vascular bundle","ˈvæskjələ ˈbʌndl","维管束","vascular + bundle（束）",1,"A **vascular bundle** contains both xylem and phloem in one strand.","维管束把木质部和韧皮部包含在同一束中。"],["open bundle","ˈəʊpən ˈbʌndl","无限维管束","open（开放的）",1,"An **open bundle** has a cambium, so it can keep growing thicker.","无限维管束有形成层，能继续增粗。"],["closed bundle","kləʊzd ˈbʌndl","有限维管束","closed（封闭的）",1,"A **closed bundle** has no cambium and stops thickening after the first year.","有限维管束没有形成层，第一年之后就不再增粗。"],["collateral bundle","kəˈlætərəl ˈbʌndl","外韧维管束","co-（共同）+ later（侧）",1,"In a **collateral bundle** the xylem lies inside and the phloem outside.","外韧维管束中木质部在内、韧皮部在外。"],["bicollateral bundle","ˌbaɪkəˈlætərəl ˈbʌndl","双韧维管束","bi-（二）+ collateral",1,"A **bicollateral bundle** has phloem on both sides of the xylem.","双韧维管束的木质部两侧都有韧皮部。"],["amphivasal bundle","ˌæmfɪˈveɪsl ˈbʌndl","周木维管束","amphi-（两侧）+ vas（管）",1,"In an **amphivasal bundle** the xylem surrounds the phloem.","周木维管束中木质部包围韧皮部。"],["amphicribral bundle","ˌæmfɪˈkrɪbrəl ˈbʌndl","周韧维管束","amphi- + cribrum（筛）",1,"In an **amphicribral bundle** the phloem surrounds the xylem.","周韧维管束中韧皮部包围木质部。"],["cambium","ˈkæmbiəm","形成层","cambiare（拉丁语：交换）",1,"The **cambium** is a layer of dividing cells between xylem and phloem.","形成层是木质部与韧皮部之间的一层分裂细胞。"],["fascicular cambium","fəˈsɪkjələ ˈkæmbiəm","束中形成层","fasci-（束）+ -cular",1,"The **fascicular cambium** lies inside a vascular bundle and produces secondary tissue.","束中形成层位于维管束内，产生次生组织。"],["interfascicular cambium","ˌɪntəfəˈsɪkjələ ˈkæmbiəm","束间形成层","inter-（间）+ fascicular",1,"The **interfascicular cambium** forms between bundles and joins them into a ring.","束间形成层在束与束之间形成，把它们连成环。"],["fusiform initial","ˈfjuːzɪfɔːm ɪˈnɪʃl","纺锤状原始细胞","fusus（纺锤）+ forma（形）",1,"A **fusiform initial** divides to produce the vertical elements of wood.","纺锤状原始细胞分裂产生木材的纵向组分。"],["ray initial","reɪ ɪˈnɪʃl","射线原始细胞","ray（射线）+ initial（原始细胞）",1,"A **ray initial** produces the radial rays that move water sideways.","射线原始细胞产生横向输水的射线。"],["pericycle","ˈperɪsaɪkl","中柱鞘","peri-（周）+ cycle（环）",1,"The **pericycle** lies just inside the endodermis and gives rise to lateral roots.","中柱鞘紧贴内皮层内侧，产生侧根。"],["stele","ˈstiːli","中柱","stela（柱）",1,"The **stele** is the central cylinder of vascular tissue in a root or stem.","中柱是根或茎中央的维管组织柱。"],["endodermis","ˌendəʊˈdɜːmɪs","内皮层","endo-（内）+ dermis（皮）",1,"The **endodermis** is a ring of cells that controls what enters the stele.","内皮层是控制物质进入中柱的一圈细胞。"],["exodermis","ˌeksəʊˈdɜːmɪs","外皮层","ex-（外）+ dermis",1,"The **exodermis** lies under the epidermis and protects the root from water loss.","外皮层位于表皮之下，保护根、减少失水。"],["Casparian strip","kæsˈpeəriən strɪp","凯氏带","以植物学家 Robert Caspary 命名",1,"The **Casparian strip** forces water to pass through the endodermal cells themselves.","凯氏带迫使水必须穿过内皮层细胞本身。"],["passage cell","ˈpæsɪdʒ sel","通道细胞","passage（通道）+ cell",1,"**Passage cells** are thin-walled endodermal cells that let water into the stele.","通道细胞是壁薄的内皮层细胞，允许水进入中柱。"],["cortex","ˈkɔːteks","皮层","cortex（拉丁语：树皮）",1,"The **cortex** is the layer of tissue between the epidermis and the stele.","皮层是表皮与中柱之间的组织层。"],["pith","pɪθ","髓","pith（古英语：髓）",1,"The **pith** is the soft tissue in the centre of a young stem.","髓是幼茎中央的柔软组织。"],["pith ray","pɪθ reɪ","髓射线","pith + ray（射线）",1,"**Pith rays** carry water and food across the stem between the bundles.","髓射线在维管束之间横向运输水和养料。"],["endarch","ˈendɑːk","内始式","end-（内）+ arche（起始）",1,"**Endarch** xylem matures inwards, as is typical of a stem.","内始式木质部由内向外成熟，这是茎的典型特征。"],["exarch","ˈeksɑːk","外始式","ex-（外）+ arche（起始）",1,"**Exarch** xylem matures outwards, as is typical of a root.","外始式木质部由外向内成熟，这是根的典型特征。"],["seed","siːd","种子","—",2,"A **seed** contains a young plant and a store of food, protected by a coat.","种子包含幼小的植株和贮存的养料，外面有保护种皮。"],["seed coat","siːd kəʊt","种皮","coat（外皮）",2,"The **seed coat** protects the embryo from drying out and from injury.","种皮保护胚，防止失水和受伤。"],["hilum","ˈhaɪləm","种脐","hilum（拉丁语：门、脐）",2,"The **hilum** is the scar where the seed was attached to its stalk.","种脐是种子与珠柄相连处留下的疤痕。"],["micropyle","ˈmaɪkrəpaɪl","珠孔；种孔","micro-（小）+ pyle（门）",2,"The **micropyle** is a tiny opening through which water enters before germination.","珠孔是萌发前水进入种子的微小开口。"],["endosperm","ˈendəʊspɜːm","胚乳","endo-（内）+ sperm（种子）",2,"The **endosperm** stores oils and starch for the germinating seedling.","胚乳为萌发的幼苗贮藏油脂和淀粉。"],["embryo","ˈembriəʊ","胚","en-（内）+ bryein（膨胀、萌发）",2,"The **embryo** is the miniature plant inside the seed.","胚是种子内幼小的植株。"],["radicle","ˈrædɪkl","胚根","radix（根）+ -cle（小）",2,"The **radicle** is the young root and is always the first part to emerge.","胚根是幼根，总是最先伸出。"],["hypocotyl","ˌhaɪpəˈkɒtɪl","下胚轴","hypo-（下）+ cotyl（子叶）",2,"The **hypocotyl** is the stem region below the cotyledons.","下胚轴是子叶以下的茎段。"],["epicotyl","ˌepɪˈkɒtɪl","上胚轴","epi-（上）+ cotyl",2,"The **epicotyl** is the stem region above the cotyledons and carries the plumule.","上胚轴是子叶以上的茎段，其上着生胚芽。"],["cotyledon","ˌkɒtɪˈliːdən","子叶","cotyle（杯状）+ -don",2,"A **cotyledon** stores food or carries out the first photosynthesis of the seedling.","子叶贮藏养料，或进行幼苗的第一次光合作用。"],["dicotyledon","ˌdaɪkɒtɪˈliːdən","双子叶植物","di-（二）+ cotyledon",2,"A **dicotyledon** has two cotyledons and leaves with netted veins.","双子叶植物有两片子叶和网状脉的叶。"],["monocotyledon","ˌmɒnəʊkɒtɪˈliːdən","单子叶植物","mono-（单）+ cotyledon",2,"A **monocotyledon** has one cotyledon and leaves with parallel veins.","单子叶植物有一片子叶和平行脉的叶。"],["plumule","ˈpluːmjuːl","胚芽","plumula（小羽毛）",2,"The **plumule** is the tiny shoot with its first true leaves.","胚芽是带有最初真叶的幼芽。"],["seedling","ˈsiːdlɪŋ","幼苗","seed + -ling（小）",2,"A **seedling** depends on its cotyledons until its own leaves expand.","幼苗在自己的叶展开之前依靠子叶。"],["epigeal","ˌepɪˈdʒiːəl","出土的（子叶出土）","epi-（上）+ ge（地）",2,"In an **epigeal** seedling the cotyledons are lifted above the soil.","出土萌发时，子叶被顶出地面。"],["hypogeal","ˌhaɪpəˈdʒiːəl","留土的（子叶留土）","hypo-（下）+ ge（地）",2,"In a **hypogeal** seedling the cotyledons stay below ground.","留土萌发时，子叶留在土中。"],["root","ruːt","根","—",3,"The **root** anchors the plant and absorbs water and dissolved minerals.","根固着植株，并吸收水和溶解的矿质。"],["root tip","ruːt tɪp","根尖","tip（尖端）",3,"The **root tip** is the region where growth in length takes place.","根尖是根进行伸长生长的区域。"],["root cap","ruːt kæp","根冠","cap（帽）",3,"The **root cap** protects the delicate cells at the tip as the root pushes through soil.","根冠在根穿过土壤时保护尖端娇嫩的细胞。"],["meristematic zone","ˌmerɪstɪˈmætɪk zəʊn","分生区","meristematic（分生的）+ zone",3,"Cells in the **meristematic zone** divide rapidly and replace those worn off.","分生区的细胞迅速分裂，补充磨损的细胞。"],["elongation zone","ˌiːlɒŋˈɡeɪʃn zəʊn","伸长区","elongation（伸长）+ zone",3,"Cells in the **elongation zone** stretch and push the tip deeper.","伸长区的细胞伸长，把根尖推向更深处。"],["maturation zone","ˌmætʃuˈreɪʃn zəʊn","成熟区","maturation（成熟）+ zone",3,"Root hairs develop in the **maturation zone** and absorption begins.","成熟区产生根毛，吸收从此开始。"],["root hair zone","ruːt heə zəʊn","根毛区","root hair（根毛）+ zone",3,"The **root hair zone** absorbs most of the water taken up by a root.","根毛区吸收根所吸收的大部分水分。"],["root hair","ruːt heə","根毛","hair（毛）",3,"A single **root hair** greatly increases the surface area for absorption.","一根根毛大大增加了吸收表面积。"],["quiescent center (QC)","kwiˈesnt ˈsentə","静止中心","quiescent（静止的）+ center",3,"The **quiescent center** divides slowly and acts as a reserve of cells.","静止中心分裂缓慢，起细胞储备的作用。"],["mucilage","ˈmjuːsɪlɪdʒ","黏液","mucus（黏液）",3,"**Mucilage** from the root cap lubricates the tip as it moves through the soil.","根冠分泌的黏液使根尖在土中移动时得到润滑。"],["gravitropism","ˌɡrævɪˈtrəʊpɪzəm","向重力性","gravis（重）+ tropism（转向）",3,"**Gravitropism** makes a root grow downwards and a shoot grow upwards.","向重力性使根向下生长、茎向上生长。"],["taproot","ˈtæpruːt","主根","tap（塞子、龙头）+ root",3,"The **taproot** develops from the radicle and commonly grows straight down.","主根由胚根发育而成，通常垂直向下。"],["taproot system","ˈtæpruːt ˈsɪstəm","直根系","taproot + system",3,"A **taproot system** has one main root with smaller side roots.","直根系由一条主根和较细的侧根组成。"],["lateral root","ˈlætərəl ruːt","侧根","latus（侧）+ -al",3,"A **lateral root** arises from the pericycle and branches out through the cortex.","侧根由中柱鞘发生，穿过皮层向外分枝。"],["fibrous root system","ˈfaɪbrəs ruːt ˈsɪstəm","须根系","fibrous（纤维状的）+ system",3,"A **fibrous root system** is a mass of thin roots of similar size.","须根系由粗细相近的大量细根组成。"],["adventitious root","ˌædvenˈtɪʃəs ruːt","不定根","adventicius（外来的）",3,"An **adventitious root** grows from a stem or a leaf rather than from the radicle.","不定根由茎或叶发生，而不是由胚根发生。"],["definite root","ˈdefɪnət ruːt","定根","definite（确定的）",3,"A **definite root** arises in a fixed position, as from the radicle.","定根发生在固定位置，例如由胚根发生。"],["vascular cylinder","ˈvæskjələ ˈsɪləndə","维管柱","vascular + cylinder（圆柱体）",3,"The **vascular cylinder** of a root contains xylem, phloem and pericycle.","根的维管柱包含木质部、韧皮部和中柱鞘。"],["root nodule","ruːt ˈnɒdjuːl","根瘤","nodule（小结节）",3,"A **root nodule** houses bacteria that fix nitrogen from the air.","根瘤内共生着能固定空气中氮的细菌。"],["mycorrhiza","ˌmaɪkəˈraɪzə","菌根","myco-（真菌）+ rhiza（根）",3,"A **mycorrhiza** is a partnership between a root and a fungus.","菌根是根与真菌形成的共生体。"],["primordium","praɪˈmɔːdiəm","原基","primordium（最初之物）",3,"A root **primordium** is a small group of cells that will become a new root.","根原基是一小团将要形成新根的细胞。"],["perennial","pəˈreniəl","多年生（植物）","per-（贯穿）+ annus（年）",3,"A **perennial** lives for several years and stores food in its roots.","多年生植物存活多年，把养料贮存在根中。"],["vascular cambium","ˈvæskjələ ˈkæmbiəm","维管形成层","vascular + cambium",3,"The **vascular cambium** lets a dicot root grow thicker with age.","维管形成层使双子叶植物的根随年龄增粗。"],["cork cambium","kɔːk ˈkæmbiəm","木栓形成层","cork（软木）+ cambium",3,"The **cork cambium** produces cork that replaces the worn-out epidermis.","木栓形成层产生木栓，取代磨损的表皮。"],["phellem","ˈfeləm","木栓层","phello-（软木）",3,"The **phellem**, or cork layer, is waterproof and protects the root surface.","木栓层不透水，保护根的表面。"],["phelloderm","ˈfelədɜːm","木栓内层","phello- + -derm（皮）",3,"The **phelloderm** is the living layer formed inwards by the cork cambium.","木栓内层是木栓形成层向内产生的活细胞层。"],["cork","kɔːk","木栓","—",3,"**Cork** is light, waterproof tissue used to seal stems and roots.","木栓是轻而不透水的组织，用来封闭茎和根。"],["bark","bɑːk","树皮","—",3,"**Bark** is everything outside the vascular cambium, including phloem and cork.","树皮是维管形成层以外的全部结构，包括韧皮部和木栓。"],["stem","stem","茎","—",4,"The **stem** supports the leaves and carries water, minerals and sugars.","茎支持叶，并运输水、矿质和糖。"],["node","nəʊd","节","nodus（结）",4,"A **node** is the point on a stem where a leaf and its bud are attached.","节是茎上着生叶和芽的部位。"],["internode","ˈɪntənəʊd","节间","inter-（间）+ node",4,"The **internode** is the length of stem between two nodes.","节间是两个节之间的茎段。"],["terminal bud","ˈtɜːmɪnl bʌd","顶芽","terminal（末端的）+ bud（芽）",4,"The **terminal bud** at the tip produces new leaves and lengthens the stem.","顶芽在茎端产生新叶，使茎伸长。"],["lateral bud","ˈlætərəl bʌd","侧芽","lateral（侧的）+ bud",4,"A **lateral bud** can grow out into a side branch.","侧芽可以生长成侧枝。"],["axillary bud","ˈæksɪləri bʌd","腋芽","axilla（腋）+ -ary",4,"An **axillary bud** sits in the angle between a leaf and the stem.","腋芽位于叶与茎之间的夹角处。"],["leaf bud","liːf bʌd","叶芽","leaf + bud",4,"A **leaf bud** contains only young leaves and no flowers.","叶芽只含幼叶，不含花。"],["flower bud","ˈflaʊə bʌd","花芽","flower + bud",4,"A **flower bud** is thicker and rounder than a leaf bud.","花芽比叶芽更粗、更圆。"],["mixed bud","mɪkst bʌd","混合芽","mixed（混合的）+ bud",4,"A **mixed bud** contains both flowers and leaves.","混合芽同时含有花和叶。"],["naked bud","ˈneɪkɪd bʌd","裸芽","naked（裸露的）",4,"A **naked bud** has no protective scales and is common in tropical trees.","裸芽没有保护鳞片，常见于热带树木。"],["scaly bud","ˈskeɪli bʌd","鳞芽","scaly（具鳞片的）",4,"A **scaly bud** is covered by overlapping bud scales.","鳞芽外面覆盖着层层的芽鳞。"],["bud scale","bʌd skeɪl","芽鳞","scale（鳞片）",4,"Each **bud scale** is a small, dark leaf that protects the bud in winter.","每片芽鳞都是小而深色的叶，冬季保护芽。"],["shoot apical meristem","ʃuːt ˈæpɪkl ˈmerɪstem","茎端分生组织","shoot（苗、茎）+ apical + meristem",4,"The **shoot apical meristem** produces new cells at the very tip of a stem.","茎端分生组织在茎的最顶端产生新细胞。"],["growing tip","ˈɡrəʊɪŋ tɪp","生长锥","growing（生长中的）+ tip",4,"The **growing tip** is where cell division and leaf formation occur.","生长锥是细胞分裂和叶形成的部位。"],["leaf primordium","liːf praɪˈmɔːdiəm","叶原基","leaf + primordium",4,"A **leaf primordium** is a bump of tissue that will become a leaf.","叶原基是一小团将要成为叶的组织。"],["bud axis","bʌd ˈæksɪs","芽轴","axis（轴）",4,"The **bud axis** is the short stem inside a bud to which the young leaves attach.","芽轴是芽内着生幼叶的短茎。"],["tunica","tjuːˈnɪkə","原套","tunica（拉丁语：外衣、被膜）",4,"The **tunica** is the outer layer of the shoot apex and divides at right angles to the surface.","原套是茎尖的外层，细胞垂直于表面分裂。"],["corpus","ˈkɔːpəs","原体","corpus（拉丁语：体）",4,"The **corpus** is the inner part of the shoot apex and divides in many directions.","原体是茎尖的内部，细胞向各个方向分裂。"],["apical initials","ˈæpɪkl ɪˈnɪʃlz","顶端原始细胞","initial（原始的）+ -s",4,"**Apical initials** are the cells that renew the shoot meristem.","顶端原始细胞是更新茎端分生组织的细胞。"],["central mother cells","ˈsentrəl ˈmʌðə selz","中央母细胞","central + mother cell",4,"**Central mother cells** divide rarely and sit at the centre of the apex.","中央母细胞分裂很少，位于茎尖中央。"],["peripheral meristem","pəˈrɪfərəl ˈmerɪstem","周缘分生组织","peripheral（周边的）",4,"The **peripheral meristem** produces leaf primordia and new bundles.","周缘分生组织产生叶原基和新的维管束。"],["pith meristem","pɪθ ˈmerɪstem","髓分生组织","pith + meristem",4,"The **pith meristem** adds cells to the centre of the stem.","髓分生组织向茎的中央增加细胞。"],["long shoot","lɒŋ ʃuːt","长枝","long + shoot",4,"A **long shoot** has widely spaced nodes and usually bears only leaves.","长枝节间长，通常只着生叶。"],["short shoot","ʃɔːt ʃuːt","短枝","short + shoot",4,"A **short shoot** has very short internodes and often carries flowers.","短枝节间很短，常常着生花。"],["lenticel","ˈlentɪsel","皮孔","lens（透镜）+ -icel",4,"A **lenticel** is a small pore in the periderm that lets gases pass.","皮孔是周皮上的小孔，让气体通过。"],["leaf scar","liːf skɑː","叶痕","leaf + scar（痕）",4,"A **leaf scar** marks the place where a leaf was attached.","叶痕是叶脱落后留下的痕迹。"],["leaf trace","liːf treɪs","叶迹","leaf + trace（迹）",4,"A **leaf trace** is the vascular bundle that runs from the stem into a leaf.","叶迹是从茎通向叶的维管束。"],["annual ring","ˈænjuəl rɪŋ","年轮","annual（年的）+ ring",4,"An **annual ring** is one year's growth of wood seen in a cross-section.","年轮是横切面上所见一年的木材生长量。"],["early wood","ˈɜːli wʊd","早材","early（早期的）+ wood",4,"**Early wood** has wide vessels and is formed in spring when growth is fast.","早材导管大，在生长迅速的春季形成。"],["late wood","leɪt wʊd","晚材","late（晚的）+ wood",4,"**Late wood** has narrow vessels and is formed in summer.","晚材导管小，在夏季形成。"],["heart wood","hɑːt wʊd","心材","heart（中心）+ wood",4,"**Heart wood** is the dark central wood that no longer conducts water.","心材是中央深色、已不再输水的木材。"],["sap wood","sæp wʊd","边材","sap（树液）+ wood",4,"**Sap wood** is the pale outer wood that still carries water.","边材是外侧浅色、仍在输水的木材。"],["scattered bundle","ˈskætəd ˈbʌndl","散生维管束","scattered（散布的）",4,"In a monocot stem the **scattered bundles** are spread through the ground tissue.","单子叶茎的散生维管束散布在基本组织中。"],["pith cavity","pɪθ ˈkævəti","髓腔","pith + cavity（腔）",4,"The **pith cavity** is the hollow centre left when pith cells break down.","髓腔是髓细胞解体后留下的中空部分。"],["superposed bud","ˌsuːpəˈpəʊzd bʌd","叠生芽","superposed（叠置的）",4,"**Superposed buds** sit one above another at the same node.","叠生芽在同一节上上下重叠。"],["collateral bud","kəˈlætərəl bʌd","并列芽","collateral（并列的）",4,"**Collateral buds** sit side by side at the same node.","并列芽在同一节上左右并列。"],["subpetiolar bud","ˌsʌbˈpetɪələ bʌd","柄下芽","sub-（下）+ petiole（叶柄）",4,"A **subpetiolar bud** is hidden beneath the base of the leaf stalk.","柄下芽隐藏在叶柄基部之下。"],["active bud","ˈæktɪv bʌd","活动芽","active（活动的）",4,"An **active bud** grows out in the same season it is formed.","活动芽在形成的当年就萌发。"],["dormant bud","ˈdɔːmənt bʌd","休眠芽","dormant（休眠的）",4,"A **dormant bud** stops growing until conditions improve.","休眠芽停止生长，直到条件改善。"],["latent bud","ˈleɪtnt bʌd","潜伏芽","latent（潜伏的）",4,"A **latent bud** stays alive but hidden for years.","潜伏芽可以存活多年而不萌发。"],["leaf","liːf","叶","—",5,"The **leaf** is the main organ of photosynthesis in most plants.","叶是大多数植物进行光合作用的主要器官。"],["blade","bleɪd","叶片","—",5,"The **blade** is the flat part of the leaf that catches the light.","叶片是叶上接受光照的扁平部分。"],["petiole","ˈpetɪəʊl","叶柄","petiolus（小叶柄）",5,"The **petiole** holds the blade away from the stem and lets it turn towards light.","叶柄把叶片托离茎，使它能够转向光源。"],["stipule","ˈstɪpjuːl","托叶","stipula（小茎、小片）",5,"**Stipules** are small leaf-like structures at the base of a petiole.","托叶是叶柄基部的细小叶状结构。"],["leaf sheath","liːf ʃiːθ","叶鞘","sheath（鞘）",5,"A **leaf sheath** wraps around the stem in grasses.","叶鞘在禾本科植物中包裹茎。"],["ligule","ˈlɪɡjuːl","叶舌","ligula（小舌）",5,"The **ligule** is a small membrane where the blade meets the sheath.","叶舌是叶片与叶鞘相接处的薄膜。"],["collar","ˈkɒlə","叶环","collar（领）",5,"The **collar** is the band where the leaf blade and sheath join.","叶环是叶片与叶鞘相连的环带。"],["auricle","ˈɔːrɪkl","叶耳","aur-（耳）+ -icle（小）",5,"An **auricle** is a small ear-like lobe at the top of a leaf sheath.","叶耳是叶鞘顶端小小的耳状突起。"],["complete leaf","kəmˈpliːt liːf","完全叶","complete（完整的）",5,"A **complete leaf** has a blade, a petiole and stipules.","完全叶具有叶片、叶柄和托叶。"],["incomplete leaf","ˌɪnkəmˈpliːt liːf","不完全叶","in-（不）+ complete",5,"An **incomplete leaf** lacks one or more of these parts.","不完全叶缺少上述某一部分。"],["simple leaf","ˈsɪmpl liːf","单叶","simple（单一的）",5,"A **simple leaf** has a single undivided blade.","单叶只有一片不分裂的叶片。"],["compound leaf","ˈkɒmpaʊnd liːf","复叶","compound（复合的）",5,"A **compound leaf** divides into several separate leaflets.","复叶分成若干分离的小叶。"],["leaflet","ˈliːflət","小叶","leaf + -let（小）",5,"Each **leaflet** of a compound leaf has its own small stalk.","复叶的每片小叶都有自己的小柄。"],["phyllotaxy","ˌfɪləˈtæksi","叶序","phyllo-（叶）+ taxis（排列）",5,"**Phyllotaxy** is the arrangement of leaves on a stem.","叶序是叶在茎上的排列方式。"],["alternate","ɔːlˈtɜːnət","互生","alternare（交替）",5,"In **alternate** phyllotaxy only one leaf arises at each node.","互生时每个节只生一片叶。"],["opposite","ˈɒpəzɪt","对生","opponere（相对放置）",5,"**Opposite** leaves arise in pairs on the same node.","对生叶在同一节上成对生长。"],["whorled","wɜːld","轮生","whorl（轮）",5,"**Whorled** leaves arise three or more at one node.","轮生叶在同一节上三片以上。"],["fascicled","ˈfæsɪkld","簇生","fascis（束）+ -cle",5,"**Fascicled** leaves are bundled together on a short shoot.","簇生叶成束着生在短枝上。"],["leaf mosaic","liːf məˈzeɪɪk","叶镶嵌","mosaic（镶嵌图案）",5,"A **leaf mosaic** lets every leaf receive light without shading its neighbours.","叶镶嵌使每片叶都能受光而互不遮挡。"],["phyllogeny","fɪˈlɒdʒəni","叶的发育（顺序）","phyllo-（叶）+ -geny（起源、发育）",5,"**Phyllogeny** describes the order in which leaves develop along a shoot.","叶的发育顺序描述叶沿茎依次发生的次序。"],["stoma","ˈstəʊmə","气孔","stoma（希腊语：口）",5,"Each **stoma** is opened or closed by two guard cells.","每个气孔由两个保卫细胞控制开闭。"],["stomata","ˈstəʊmətə","气孔（复数）","stoma 的复数",5,"**Stomata** let carbon dioxide in and water vapour out.","气孔让二氧化碳进入、水汽排出。"],["stomatal apparatus","ˈstəʊmətəl ˌæpəˈreɪtəs","气孔器","stomatal（气孔的）+ apparatus（装置）",5,"The **stomatal apparatus** includes the pore and its guard cells.","气孔器包括孔口和保卫细胞。"],["guard cell","ɡɑːd sel","保卫细胞","guard（守卫）+ cell",5,"A **guard cell** changes shape to open or close the pore.","保卫细胞改变形状以开闭孔口。"],["subsidiary cell","səbˈsɪdiəri sel","副卫细胞","sub-（副）+ -sidiary",5,"**Subsidiary cells** surround the guard cells and support them.","副卫细胞围绕并支持保卫细胞。"],["bulliform cell","ˈbʊlɪfɔːm sel","泡状细胞","bulla（泡）+ -form（形）",5,"**Bulliform cells** shrink in dry weather and make the leaf roll up.","泡状细胞在干燥时收缩，使叶片卷起。"],["mesophyll","ˈmezəfɪl","叶肉","meso-（中）+ -phyll（叶）",5,"The **mesophyll** is the tissue between the upper and lower epidermis.","叶肉是上下表皮之间的组织。"],["palisade tissue","ˌpælɪˈseɪd ˈtɪʃuː","栅栏组织","palisade（栅栏）",5,"**Palisade tissue** stands upright beneath the upper epidermis.","栅栏组织紧贴上表皮，细胞呈柱状。"],["spongy tissue","ˈspʌndʒi ˈtɪʃuː","海绵组织","spongy（海绵状的）",5,"**Spongy tissue** has large air spaces for gas exchange.","海绵组织有较大的细胞间隙，利于气体交换。"],["bifacial leaf","ˌbaɪˈfeɪʃl liːf","异面叶","bi-（二）+ facial（面的）",5,"A **bifacial leaf** has palisade tissue only on its upper side.","异面叶只在上侧有栅栏组织。"],["isolateral leaf","ˌaɪsəʊˈlætərəl liːf","等面叶","iso-（等）+ lateral（侧的）",5,"An **isolateral leaf** has palisade tissue on both sides.","等面叶两面都有栅栏组织。"],["venation","vɪˈneɪʃn","叶脉（式）","vena（脉）+ -ation",5,"**Venation** is the pattern of veins in a leaf.","脉序是叶脉的分布格局。"],["midrib","ˈmɪdrɪb","主脉","mid（中）+ rib（肋）",5,"The **midrib** is the large central vein of a leaf.","主脉是叶中央最粗的脉。"],["lateral vein","ˈlætərəl veɪn","侧脉","lateral（侧的）+ vein（脉）",5,"**Lateral veins** branch from the midrib towards the margin.","侧脉自主脉向叶缘分枝。"],["veinlet","ˈveɪnlət","细脉","vein + -let（小）",5,"**Veinlets** form the finest network at the edge of the leaf.","细脉在叶缘形成最细的网络。"],["bundle sheath","ˈbʌndl ʃiːθ","维管束鞘","bundle（束）+ sheath（鞘）",5,"The **bundle sheath** wraps around each vein and may contain chloroplasts.","维管束鞘包裹每条叶脉，可能含有叶绿体。"],["Kranz structure","krænts ˈstrʌktʃə","花环结构","Kranz（德语：花环）",5,"The **Kranz structure** is a ring of bundle-sheath cells around the vein in C4 leaves.","花环结构是 C4 叶中围绕维管束的一圈维管束鞘细胞。"],["C3 plant","siː θriː plɑːnt","C3 植物","C3 = 三碳途径",5,"A **C3 plant** fixes carbon dioxide into a three-carbon compound.","C3 植物把二氧化碳固定成三碳化合物。"],["C4 plant","siː fɔː plɑːnt","C4 植物","C4 = 四碳途径",5,"A **C4 plant** concentrates carbon dioxide before fixing it, which saves water.","C4 植物先浓缩二氧化碳再固定，因而更省水。"],["cuticle","ˈkjuːtɪkl","角质层","cutis（皮）+ -icle",5,"The **cuticle** is a waxy layer that limits water loss from the leaf.","角质层是限制叶片失水的蜡质层。"],["hypodermis","ˌhaɪpəˈdɜːmɪs","下皮","hypo-（下）+ dermis（皮）",5,"The **hypodermis** is a layer of thick-walled cells under the epidermis.","下皮是表皮之下的一层厚壁细胞。"],["sunken stoma","ˈsʌŋkən ˈstəʊmə","下陷气孔","sunken（下陷的）",5,"A **sunken stoma** sits in a pit and loses less water.","下陷气孔位于小坑中，失水更少。"],["air chamber","eə ˈtʃeɪmbə","气腔","air + chamber（腔室）",5,"**Air chambers** in a water plant store gases and keep the leaf afloat.","水生植物叶中的气腔贮存气体并使叶漂浮。"],["mesophyte","ˈmesəfaɪt","中生植物","meso-（中）+ -phyte（植物）",5,"A **mesophyte** grows where water is neither scarce nor excessive.","中生植物生长在水既不缺乏也不过多的地方。"],["xerophyte","ˈzɪərəfaɪt","旱生植物","xero-（干）+ -phyte",5,"A **xerophyte** survives drought with thick cuticles and sunken stomata.","旱生植物靠厚角质层和下陷气孔度过干旱。"],["hydrophyte","ˈhaɪdrəfaɪt","水生植物","hydro-（水）+ -phyte",5,"A **hydrophyte** is adapted to live in water or in very wet soil.","水生植物适应在水中或极湿的土壤中生活。"],["photosynthesis","ˌfəʊtəʊˈsɪnθəsɪs","光合作用","photo-（光）+ synthesis（合成）",5,"**Photosynthesis** turns light energy into sugars inside the chloroplast.","光合作用在叶绿体中把光能转化为糖。"],["transpiration","ˌtrænspɪˈreɪʃn","蒸腾作用","trans-（穿过）+ spirare（呼吸）",5,"**Transpiration** is the loss of water vapour mainly through the stomata.","蒸腾作用主要是通过气孔散失水汽。"],["absorption","əbˈsɔːpʃn","吸收","ab-（离）+ sorbere（吸）",5,"**Absorption** of water takes place mostly through the root hairs.","水分吸收主要发生在根毛。"],["conduction","kənˈdʌkʃn","输导","con-（共同）+ ducere（引导）",5,"**Conduction** of water and sugars depends on xylem and phloem.","水和糖的输导依靠木质部和韧皮部。"],["storage","ˈstɔːrɪdʒ","贮藏","store + -age",5,"**Storage** of starch in roots and stems helps the plant survive winter.","根和茎中贮藏淀粉，帮助植物度过冬季。"],["assimilation","əˌsɪmɪˈleɪʃn","同化（作用）","ad-（向）+ similis（相似）",5,"**Assimilation** builds sugars and minerals into the plant's own substances.","同化作用把糖和矿质转化为植物自身的物质。"]];
+const SECTIONS = ["细胞的结构与分裂","组织","种子与幼苗","根","茎","叶"];
+const SHORT = ["细胞","组织","种子","根","茎","叶"];
+const LS_KEY = "botany_vocab_v1";
+const SIZE = 20;
+const IV = [1,2,4,7,15,30,60];   // 每个盒子的间隔天数
+
+/* ---------- 存储 ---------- */
+let memStore = null;
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return memStore || {v:1, words:{}, log:{}};
+}
+function save(s){
+  memStore = s;
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(s)); }catch(e){}
+}
+let store = load();
+if(!store.words) store.words = {};
+if(!store.log) store.log = {};
+
+/* ---------- 日期 ---------- */
+function dayIdx(d){
+  const t = d ? new Date(d) : new Date();
+  return Math.floor((t.getTime() - t.getTimezoneOffset()*60000) / 86400000);
+}
+const TODAY = dayIdx();
+function dateKey(offset){ return String(dayIdx(new Date(Date.now() + (offset||0)*86400000))); }
+
+/* ---------- 词条记录 ---------- */
+function rec(id){
+  if(!store.words[id]) store.words[id] = {box:0, due:TODAY, seen:0, right:0, wrong:0, ts:0};
+  return store.words[id];
+}
+function isMastered(id){ const r = store.words[id]; return !!r && r.box >= 4; }
+function isSeen(id){ const r = store.words[id]; return !!r && r.seen > 0; }
+
+/* ---------- 视图 ---------- */
+let view = "study";
+function show(v){
+  view = v;
+  ["study","test","stats"].forEach(k=>{
+    document.getElementById("view-"+k).classList.toggle("hide", k!==v);
+    document.getElementById("tab-"+k).setAttribute("aria-selected", k===v ? "true":"false");
+  });
+  if(v==="test") startTest();
+  if(v==="stats") renderStats();
+  renderMeta();
+}
+document.getElementById("tab-study").onclick = ()=>show("study");
+document.getElementById("tab-test").onclick  = ()=>show("test");
+document.getElementById("tab-stats").onclick = ()=>show("stats");
+
+/* ---------- 范围筛选 ---------- */
+let scope = "all";   // all | 0..5 | "hard"
+const CARD_HTML = document.getElementById("studyCard").innerHTML;
+const TEST_HTML = document.getElementById("testCard").innerHTML;
+let VOICES = [];
+function voiceCfg(){
+  if(!store.set) store.set = {voice:"", rate:0.85, lang:"en-GB"};
+  return store.set;
+}
+function refreshVoices(){
+  const all = (window.speechSynthesis ? window.speechSynthesis.getVoices() : []) || [];
+  VOICES = all.filter(v => /^en([-_]|$)/i.test(v.lang || ""));
+  const sel = document.getElementById("voiceSel");
+  const st = document.getElementById("voiceStatus");
+  if(!sel) return;
+  const cur = voiceCfg().voice;
+  sel.innerHTML = '<option value="">自动（按口音挑一个英语语音）</option>' +
+    VOICES.map(v => '<option value="' + v.voiceURI + '">' + v.name + ' · ' + v.lang + '</option>').join("");
+  sel.value = VOICES.some(v => v.voiceURI === cur) ? cur : "";
+  if(st && !VOICES.length){
+    st.textContent = "系统里没找到英语语音，会读成中文腔。点右边按钮看怎么装。";
+  }else if(st && VOICES.length && !st.dataset.done){
+    st.textContent = "找到 " + VOICES.length + " 个英语语音，可以逐个试听挑一个。";
+    st.dataset.done = "1";
+  }
+}
+function speak(text){
+  try{
+    if(!window.speechSynthesis) return;
+    const cfg = voiceCfg();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = cfg.rate || 0.85;
+    u.lang = cfg.lang || "en-GB";
+    const v = VOICES.find(x => x.voiceURI === cfg.voice);
+    if(v){ u.voice = v; u.lang = v.lang; }
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function initVoice(){
+  const sel = document.getElementById("voiceSel");
+  if(!sel) return;
+  const cfg = voiceCfg();
+  const langSel = document.getElementById("langSel");
+  const rate = document.getElementById("rateSel");
+  const rateVal = document.getElementById("rateVal");
+  langSel.value = cfg.lang;
+  rate.value = cfg.rate;
+  rateVal.textContent = Number(cfg.rate).toFixed(2) + "×";
+  sel.onchange = () => { cfg.voice = sel.value; save(store); };
+  langSel.onchange = () => { cfg.lang = langSel.value; cfg.voice = ""; save(store); refreshVoices(); };
+  rate.oninput = () => { cfg.rate = Number(rate.value); rateVal.textContent = cfg.rate.toFixed(2) + "×"; save(store); };
+  document.getElementById("btnTry").onclick = () => speak("epidermis");
+  document.getElementById("btnVoiceHint").onclick = () => {
+    document.getElementById("voiceStatus").textContent =
+      "Windows：设置 → 时间和语言 → 语音 → 添加语音，装「英语(美国)」或「英语(英国)」，装完重开浏览器。手机：系统设置里把「朗读内容/语音」的英语音色换掉。";
+  };
+  refreshVoices();
+  if(window.speechSynthesis){
+    window.speechSynthesis.onvoiceschanged = () => refreshVoices();
+  }
+}
+function buildScopeChips(){
+  const box = document.getElementById("scopeChips");
+  const items = [["all","全部"]].concat(SHORT.map((s,i)=>[String(i),s])).concat([["hard","错词"]]);
+  box.innerHTML = items.map(([k,label])=>
+    `<button class="chip" data-scope="${k}" aria-pressed="${k===scope}">${label}</button>`).join("");
+  box.onclick = e=>{
+    const b = e.target.closest("[data-scope]"); if(!b) return;
+    scope = b.dataset.scope;
+    [...box.children].forEach(c=>c.setAttribute("aria-pressed", c.dataset.scope===scope));
+    buildQueue();
+  };
+}
+function inScope(id){
+  if(scope==="all") return true;
+  if(scope==="hard"){ const r = store.words[id]; return !!r && r.wrong > 0; }
+  return DATA[id][4] === Number(scope);
+}
+
+/* ---------- 学习队列 ---------- */
+let queue = [], qi = 0, revealed = false;
+function dueList(){
+  const ids = [];
+  for(let i=0;i<DATA.length;i++){
+    if(!inScope(i)) continue;
+    const r = store.words[i];
+    if(!r || r.seen===0) continue;
+    if(r.due <= TODAY) ids.push(i);
+  }
+  ids.sort((a,b)=> (store.words[a].due - store.words[b].due) || (store.words[a].box - store.words[b].box));
+  return ids;
+}
+function newList(){
+  const ids = [];
+  for(let i=0;i<DATA.length;i++){
+    if(!inScope(i)) continue;
+    const r = store.words[i];
+    if(!r || r.seen===0) ids.push(i);
+  }
+  return ids;
+}
+function buildQueue(){
+  const due = dueList();
+  const fresh = newList();
+  const q = due.slice(0, SIZE);
+  if(q.length < SIZE) q.push(...fresh.slice(0, SIZE - q.length));
+  queue = q; qi = 0;
+  renderCard();
+}
+function renderCard(){
+  const card = document.getElementById("studyCard");
+  if(!document.getElementById("sTag")){ card.innerHTML = CARD_HTML; }
+  if(queue.length === 0 || qi >= queue.length){ renderDone(); return; }
+  document.getElementById("sActions").innerHTML =
+    `<button class="btn primary" id="btnReveal">显示答案　空格</button>`;
+  document.getElementById("btnReveal").onclick = reveal;
+  card.classList.remove("done");
+  revealed = false;
+  const id = queue[qi];
+  const [term, ipa, zh, brk, sec, eg, egZh] = DATA[id];
+  document.getElementById("sTag").textContent = SHORT[sec] + " · 第 " + (id+1) + " 词";
+  document.getElementById("sTerm").textContent = term;
+  document.getElementById("sIpa").textContent = "/" + ipa + "/";
+  document.getElementById("sZh").textContent = zh;
+  document.getElementById("sBrk").textContent = brk || "";
+  document.getElementById("sEg").innerHTML = egHTML(eg);
+  document.getElementById("sEgZh").textContent = egZh || "";
+  document.getElementById("sAnswer").classList.add("hide");
+  const spk = document.getElementById("sSpeak");
+  if(spk) spk.onclick = () => speak(term);
+  document.getElementById("sIdx").textContent = (qi+1) + " / " + queue.length;
+  document.getElementById("sBar").style.width = ((qi)/queue.length*100) + "%";
+  card.classList.remove("anim");
+  void card.offsetWidth;
+  card.classList.add("anim");
+  const r = store.words[id];
+  document.getElementById("sLeft").textContent = r && r.seen ? ("看过 " + r.seen + " 次") : "新词";
+}
+function egHTML(s){
+  if(!s) return "";
+  const esc = s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  return esc.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+}
+function reveal(){
+  if(queue.length===0) return;
+  revealed = true;
+  document.getElementById("sAnswer").classList.remove("hide");
+  document.getElementById("sActions").innerHTML = `
+    <button class="btn again" data-g="0">不认识　1</button>
+    <button class="btn fuzzy" data-g="1">模糊　2</button>
+    <button class="btn good"  data-g="2">会了　3</button>`;
+  document.getElementById("sActions").onclick = e=>{
+    const b = e.target.closest("[data-g]"); if(!b) return;
+    grade(queue[qi], Number(b.dataset.g));
+  };
+  document.getElementById("sBar").style.width = ((qi+1)/queue.length*100) + "%";
+}
+function grade(id, g){
+  const r = rec(id);
+  r.seen = (r.seen||0) + 1;
+  if(g===2){ r.right++; r.box = Math.min(r.box+1, 6); r.due = TODAY + IV[r.box]; }
+  else if(g===1){ r.box = Math.max(1, Math.min(r.box, 3)); r.due = TODAY + 1; }
+  else { r.wrong++; r.box = 0; r.due = TODAY; }
+  r.ts = Date.now();
+  const k = String(TODAY);
+  store.log[k] = (store.log[k]||0) + 1;
+  save(store);
+  qi++;
+  renderCard();
+  renderMeta();
+  scheduleSync();
+}
+function renderDone(){
+  const card = document.getElementById("studyCard");
+  card.innerHTML = `
+    <div class="empty">
+      <h2>这一轮做完了</h2>
+      <p>共 ${queue.length} 个词。休息一下，或者换一批新词。</p>
+    </div>
+    <div class="actions">
+      <button class="btn primary" onclick="buildQueue()">再来一轮</button>
+      <button class="btn" onclick="show('stats')">看看进度</button>
+    </div>`;
+  document.getElementById("sIdx").textContent = queue.length + " / " + queue.length;
+  document.getElementById("sBar").style.width = "100%";
+  card.classList.add("done");
+}
+
+/* ---------- 拼写测试 ---------- */
+let tq = [], ti = 0, tScore = 0, tAnswered = false;
+function hintOf(term){
+  return term.split(/[\s\-]+/).filter(Boolean).map(w=>w[0]).join(" ");
+}
+function pickTest(){
+  const fresh = [], learning = [], mastered = [];
+  for(let i=0;i<DATA.length;i++){
+    if(!inScope(i)) continue;
+    const r = store.words[i];
+    if(!r || r.seen === 0) fresh.push(i);
+    else if(r.box < 4) learning.push(i);
+    else mastered.push(i);
+  }
+  const shuffle = a => { for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const ordered = shuffle(learning).concat(shuffle(fresh), shuffle(mastered));
+  return ordered.slice(0, 10);
+}
+function startTest(){
+  const card = document.getElementById("testCard");
+  if(!document.getElementById("tTag")){ card.innerHTML = TEST_HTML; }
+  tq = pickTest(); ti = 0; tScore = 0; tAnswered = false;
+  if(!tq.length){ card.innerHTML = `<div class="empty"><h2>没有可测的词</h2><p>换一个范围试试。</p></div>`; return; }
+  renderTest();
+}
+function renderTest(){
+  tAnswered = false;
+  const id = tq[ti];
+  const [term, ipa, zh, brk, sec] = DATA[id];
+  document.getElementById("tTag").textContent = SHORT[sec] + " · 拼写";
+  document.getElementById("tZh").textContent = zh;
+  document.getElementById("tHint").textContent = "首字母：" + hintOf(term);
+  document.getElementById("tInput").value = "";
+  document.getElementById("tInput").disabled = false;
+  document.getElementById("tInput").focus();
+  document.getElementById("tFb").textContent = "";
+  document.getElementById("tFb").className = "fb";
+  document.getElementById("tAnswer").classList.add("hide");
+  document.getElementById("tSubmit").classList.remove("hide");
+  document.getElementById("tNext").classList.add("hide");
+  document.getElementById("tIdx").textContent = (ti+1) + " / " + tq.length;
+  document.getElementById("tBar").style.width = (ti/tq.length*100) + "%";
+  document.getElementById("tScore").textContent = "答对 " + tScore;
+}
+function norm(s){
+  return s.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5 ]/g," ").replace(/\s+/g," ").trim();
+}
+function submitTest(){
+  if(tAnswered) return;
+  const id = tq[ti];
+  const term = DATA[id][0];
+  const val = document.getElementById("tInput").value;
+  const ok = norm(val) === norm(term) && norm(val).length > 0;
+  tAnswered = true;
+  document.getElementById("tInput").disabled = true;
+  const fb = document.getElementById("tFb");
+  if(ok){
+    tScore++;
+    fb.textContent = "✓ 正确";
+    fb.className = "fb ok";
+  }else{
+    fb.textContent = val.trim() ? "✗ 再想想拼写" : "✗ 没写出来";
+    fb.className = "fb bad";
+  }
+  const ans = document.getElementById("tAnswer");
+  ans.innerHTML = `<div class="answer"><b>${term}</b>　/${DATA[id][1]}/　${DATA[id][2]}</div>` +
+    `<div class="egbox"><p class="eg">${egHTML(DATA[id][5])}</p>` +
+    `<p class="egzh">${DATA[id][6] || ""}</p></div>`;
+  ans.classList.remove("hide");
+  const r = rec(id);
+  r.seen = (r.seen||0)+1;
+  if(ok){ r.right++; r.box = Math.min(r.box+1,6); r.due = TODAY + IV[r.box]; }
+  else { r.wrong++; r.box = 0; r.due = TODAY; }
+  r.ts = Date.now();
+  store.log[String(TODAY)] = (store.log[String(TODAY)]||0)+1;
+  save(store);
+  document.getElementById("tSubmit").classList.add("hide");
+  const nx = document.getElementById("tNext");
+  nx.classList.remove("hide");
+  nx.classList.add("primary");
+  document.getElementById("tNext").focus();
+  document.getElementById("tScore").textContent = "答对 " + tScore;
+  document.getElementById("tBar").style.width = ((ti+1)/tq.length*100) + "%";
+  scheduleSync();
+}
+function nextTest(){
+  ti++;
+  if(ti >= tq.length){
+    document.getElementById("testCard").innerHTML = `
+      <div class="empty">
+        <h2>${tScore} / ${tq.length}</h2>
+        <p>${tScore>=9?"很稳，可以换下一节了。":tScore>=7?"基本可以，错的那几个再看一眼卡。":"先回去把这一节的卡过一遍。"}</p>
+      </div>
+      <div class="actions">
+        <button class="btn primary" onclick="startTest()">再测 10 题</button>
+        <button class="btn" onclick="show('study')">去学习</button>
+      </div>`;
+    renderMeta();
+    return;
+  }
+  renderTest();
+}
+
+/* ---------- 统计 ---------- */
+function renderStats(){
+  let learned=0, mastered=0, due=0;
+  const secTotal = [0,0,0,0,0,0], secMastered=[0,0,0,0,0,0], secLearned=[0,0,0,0,0,0];
+  for(let i=0;i<DATA.length;i++){
+    const s = DATA[i][4]; secTotal[s]++;
+    const r = store.words[i];
+    if(r && r.seen>0){ learned++; secLearned[s]++;
+      if(r.due <= TODAY) due++;
+    }
+    if(r && r.box>=4){ mastered++; secMastered[s]++; }
+  }
+  document.getElementById("stLearned").innerHTML = learned + "<small>/216</small>";
+  document.getElementById("stMastered").innerHTML = mastered + "<small>/216</small>";
+  document.getElementById("stDue").textContent = due;
+  document.getElementById("stStreak").innerHTML = streak() + "<small>天</small>";
+
+  document.getElementById("secBars").innerHTML = SECTIONS.map((name,i)=>{
+    const p = Math.round(secMastered[i]/Math.max(1,secTotal[i])*100);
+    return `<div class="srow">
+      <span>${SHORT[i]}</span>
+      <span class="b"><i style="width:${p}%;background:var(--ink)"></i></span>
+      <span class="p">${secMastered[i]}/${secTotal[i]}</span>
+    </div>`;
+  }).join("");
+
+  const days = document.getElementById("days");
+  days.innerHTML = "";
+  const vals = [];
+  for(let d=-6; d<=0; d++){
+    const k = String(dayIdx(new Date(Date.now()+d*86400000)));
+    vals.push(store.log[k]||0);
+  }
+  const max = Math.max(10, ...vals);
+  for(let d=-6; d<=0; d++){
+    const k = String(dayIdx(new Date(Date.now()+d*86400000)));
+    const v = store.log[k]||0;
+    const dt = new Date(Date.now()+d*86400000);
+    const label = (dt.getMonth()+1) + "/" + dt.getDate();
+    days.insertAdjacentHTML("beforeend",
+      `<div class="d"><i style="height:${Math.max(2, v/max*64)}px" title="${v}"></i>${label}</div>`);
+  }
+}
+function streak(){
+  let n = 0;
+  for(let d=0; d<365; d++){
+    const k = String(dayIdx(new Date(Date.now()-d*86400000)));
+    if(store.log[k] > 0) n++;
+    else if(d>0) break;
+    else if(d===0) continue;
+  }
+  return n;
+}
+
+/* ---------- 同步 ---------- */
+let syncTimer = null, syncing = false;
+function syncCfg(){
+  if(!store.sync) store.sync = {code:"", server:""};
+  return store.sync;
+}
+function syncStatus(msg, bad){
+  const el = document.getElementById("syncStatus");
+  if(!el) return;
+  el.textContent = msg;
+  el.className = "fb" + (bad ? " bad" : "");
+}
+function scheduleSync(){
+  const cfg = syncCfg();
+  if(!cfg.code) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(()=>syncNow(false), 3500);
+}
+function mergeRemote(remote){
+  if(!remote || !remote.words) return 0;
+  let changed = 0;
+  for(const id in remote.words){
+    const inc = remote.words[id];
+    const cur = store.words[id];
+    if(!cur || (inc.ts||0) > (cur.ts||0)){ store.words[id] = inc; changed++; }
+  }
+  const rlog = remote.log || {};
+  for(const d in rlog){
+    if((rlog[d]||0) > (store.log[d]||0)){ store.log[d] = rlog[d]; changed++; }
+  }
+  return changed;
+}
+function syncPayload(){
+  return JSON.stringify({v:1, words:store.words, log:store.log, updatedAt:Date.now()});
+}
+async function syncNow(manual){
+  const cfg = syncCfg();
+  const code = (cfg.code||"").trim();
+  const server = (cfg.server||"").trim().replace(/\/+$/,"") || location.origin;
+  if(!code){ if(manual) syncStatus("先填一个同步码（两台设备填一样的）。", true); return; }
+  if(syncing) return;
+  if(location.protocol === "file:" && !server.startsWith("http")){
+    syncStatus("用文件方式打开时，需要填服务器地址（见 README）。", true); return;
+  }
+  syncing = true;
+  if(manual) syncStatus("同步中…");
+  try{
+    const r = await fetch(server + "/api/pull?code=" + encodeURIComponent(code), {cache:"no-store"});
+    if(r.ok){
+      mergeRemote(await r.json());
+    }else if(r.status !== 404){
+      throw new Error("pull " + r.status);
+    }
+    const p = await fetch(server + "/api/push?code=" + encodeURIComponent(code), {
+      method:"POST", headers:{"Content-Type":"application/json"}, body: syncPayload()
+    });
+    if(!p.ok) throw new Error("push " + p.status);
+    save(store);
+    if(view === "stats") renderStats();
+    renderMeta();
+    const t = new Date();
+    syncStatus("已同步 · " + String(t.getHours()).padStart(2,"0") + ":" + String(t.getMinutes()).padStart(2,"0"));
+  }catch(e){
+    syncStatus(manual ? "连不上服务器（离线也能继续背，恢复后再同步）" : "离线，稍后自动重试", true);
+  }finally{
+    syncing = false;
+  }
+}
+function exportProgress(){
+  const blob = new Blob([syncPayload()], {type:"application/json"});
+  const a = document.createElement("a");
+  const d = new Date();
+  const tag = "botany-progress-" + d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0") + ".json";
+  a.href = URL.createObjectURL(blob);
+  a.download = tag;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+  syncStatus("已导出 " + tag + "，发到另一台设备导入即可。");
+}
+function importProgress(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const n = mergeRemote(JSON.parse(reader.result));
+      save(store);
+      renderStats(); renderMeta(); buildQueue();
+      syncStatus("导入完成，合并了 " + n + " 条记录。");
+    }catch(e){ syncStatus("文件读不出来，确认是导出的 json。", true); }
+  };
+  reader.readAsText(file);
+}
+function initSync(){
+  const cfg = syncCfg();
+  const codeEl = document.getElementById("syncCode");
+  const srvEl = document.getElementById("syncServer");
+  if(!codeEl) return;
+  codeEl.value = cfg.code || "";
+  srvEl.value = cfg.server || (location.protocol === "file:" ? "" : location.origin);
+  codeEl.oninput = ()=>{ cfg.code = codeEl.value.trim(); save(store); };
+  srvEl.oninput = ()=>{ cfg.server = srvEl.value.trim(); save(store); };
+  document.getElementById("btnSync").onclick = ()=>syncNow(true);
+  document.getElementById("btnExport").onclick = exportProgress;
+  document.getElementById("btnImport").onclick = ()=>document.getElementById("fileImport").click();
+  document.getElementById("fileImport").onchange = e=>{
+    if(e.target.files && e.target.files[0]) importProgress(e.target.files[0]);
+    e.target.value = "";
+  };
+  if(cfg.code) syncNow(false);
+}
+
+/* ---------- 顶部信息 ---------- */
+function renderMeta(){
+  const total = DATA.length;
+  let seen = 0, due = 0;
+  for(let i=0;i<total;i++){
+    const r = store.words[i];
+    if(r && r.seen>0){ seen++; if(r.due<=TODAY) due++; }
+  }
+  const today = store.log[String(TODAY)] || 0;
+  const goal = 20;
+  document.getElementById("metaLine").textContent =
+    `已学 ${seen}/${total} · 今日 ${Math.min(today,99)}/${goal}` + (due ? ` · 待复习 ${due}` : "");
+  const bar = document.getElementById("todayBar");
+  if(bar) bar.style.width = Math.min(100, today / goal * 100) + "%";
+}
+
+/* ---------- 键盘 ---------- */
+document.addEventListener("keydown", e=>{
+  if(e.target.tagName === "INPUT") {
+    if(e.key === "Enter"){ e.preventDefault(); tAnswered ? nextTest() : submitTest(); }
+    return;
+  }
+  if(view==="study"){
+    if(e.code==="Space"){ e.preventDefault(); revealed ? null : reveal(); }
+    if(revealed && ["1","2","3"].includes(e.key)){
+      e.preventDefault();
+      grade(queue[qi], Number(e.key)-1);
+    }
+  }
+});
+
+/* ---------- 重置 ---------- */
+document.getElementById("btnReset").onclick = ()=>{
+  if(!confirm("清空全部学习进度？这个操作不能撤销。")) return;
+  store = {v:1, words:{}, log:{}};
+  save(store);
+  renderStats(); renderMeta();
+};
+
+/* ---------- 离线缓存 ---------- */
+if ("serviceWorker" in navigator &&
+    (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+/* ---------- 启动 ---------- */
+buildScopeChips();
+buildQueue();
+renderMeta();
+initSync();
+initVoice();
+</script>
+</body>
+</html>
