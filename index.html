@@ -236,7 +236,22 @@ input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acc
 .footer{margin-top:30px;font-size:12px;color:var(--soft);text-align:center;line-height:1.9}
 .link{border:none;background:none;color:var(--accent);font-size:12px;cursor:pointer;text-decoration:none;border-bottom:1px solid transparent;padding:0}
 .link:hover{border-bottom-color:var(--accent)}
+.btn:focus, .chip:focus, nav button:focus { outline: none; }
+.btn:focus-visible, .chip:focus-visible, nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .hide{display:none !important}
+button, .chip, .btn { touch-action: manipulation; }
+.btn { min-height: 48px; }
+.chip { padding: 8px 14px; }
+.spk { width: 44px; height: 44px; }
+header { padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+@media (hover: none) { .kbd { display: none; } }
+@media (max-width: 400px) {
+  .term { font-size: 28px; }
+  .hd h1 { font-size: 15px; }
+  .hd .meta { font-size: 11px; }
+  .zh { font-size: 21px; }
+}
+
 
 @media (max-width:420px){
   .wrap{padding:0 16px}
@@ -284,7 +299,7 @@ input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acc
         </div>
       </div>
       <div class="actions" id="sActions">
-        <button class="btn primary" id="btnReveal">显示答案　空格</button>
+        <button class="btn primary" id="btnReveal">显示答案</button>
       </div>
     </div>
     <div class="progress">
@@ -292,7 +307,7 @@ input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acc
       <div class="bar"><i id="sBar"></i></div>
       <span id="sLeft"></span>
     </div>
-    <div class="kbd">快捷键：<b>空格</b> 显示答案　<b>1</b> 不认识　<b>2</b> 模糊　<b>3</b> 会了</div>
+    <div class="kbd">电脑：<b>空格</b> 显示答案 · <b>1</b>/<b>2</b>/<b>3</b> 评分</div>
   </section>
 
   <!-- 拼写 -->
@@ -302,12 +317,12 @@ input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acc
       <div class="zh" id="tZh" style="font-size:24px">—</div>
       <p class="brk" id="tHint" style="margin-top:8px"></p>
       <div class="hr"></div>
-      <input type="text" id="tInput" placeholder="输入英文术语" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input type="text" id="tInput" placeholder="输入英文术语" autocomplete="off" autocapitalize="none" autocorrect="off" enterkeyhint="done" spellcheck="false" inputmode="text">
       <div class="fb" id="tFb"></div>
       <div class="answer hide" id="tAnswer"></div>
       <div class="actions">
-        <button class="btn primary" id="tSubmit">提交　回车</button>
-        <button class="btn hide" id="tNext">下一题　回车</button>
+        <button class="btn primary" id="tSubmit">提交</button>
+        <button class="btn hide" id="tNext">下一题</button>
       </div>
     </div>
     <div class="progress">
@@ -327,7 +342,7 @@ input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acc
       <div class="stat"><div class="k">连续打卡</div><div class="v" id="stStreak">0<small>天</small></div></div>
     </div>
     <div class="sec">
-      <h3>各板块进度（深色＝掌握，浅色＝学过）</h3>
+      <h3>各板块进度（深＝掌握 · 浅＝学过；数字为 学过·掌握/总数）</h3>
       <div id="secBars"></div>
     </div>
     <div class="sec">
@@ -543,7 +558,7 @@ function renderCard(){
   if(!document.getElementById("sTag")){ card.innerHTML = CARD_HTML; }
   if(queue.length === 0 || qi >= queue.length){ renderDone(); return; }
   document.getElementById("sActions").innerHTML =
-    `<button class="btn primary" id="btnReveal">显示答案　空格</button>`;
+    `<button class="btn primary" id="btnReveal">显示答案</button>`;
   document.getElementById("btnReveal").onclick = reveal;
   card.classList.remove("done");
   revealed = false;
@@ -635,9 +650,14 @@ function pickTest(){
   const ordered = shuffle(learning).concat(shuffle(fresh), shuffle(mastered));
   return ordered.slice(0, 10);
 }
+function bindTestButtons(){
+  const s = document.getElementById("tSubmit"), n = document.getElementById("tNext");
+  if(s) s.onclick = submitTest;
+  if(n) n.onclick = nextTest;
+}
 function startTest(){
   const card = document.getElementById("testCard");
-  if(!document.getElementById("tTag")){ card.innerHTML = TEST_HTML; }
+  if(!document.getElementById("tTag")){ card.innerHTML = TEST_HTML; bindTestButtons(); }
   tq = pickTest(); ti = 0; tScore = 0; tAnswered = false;
   if(!tq.length){ card.innerHTML = `<div class="empty"><h2>没有可测的词</h2><p>换一个范围试试。</p></div>`; return; }
   renderTest();
@@ -657,6 +677,7 @@ function renderTest(){
   document.getElementById("tAnswer").classList.add("hide");
   document.getElementById("tSubmit").classList.remove("hide");
   document.getElementById("tNext").classList.add("hide");
+  document.getElementById("tNext").textContent = "下一题";
   document.getElementById("tIdx").textContent = (ti+1) + " / " + tq.length;
   document.getElementById("tBar").style.width = (ti/tq.length*100) + "%";
   document.getElementById("tScore").textContent = "答对 " + tScore;
@@ -693,6 +714,7 @@ function submitTest(){
   r.ts = Date.now();
   store.log[String(TODAY)] = (store.log[String(TODAY)]||0)+1;
   save(store);
+  document.getElementById("tInput").blur();
   document.getElementById("tSubmit").classList.add("hide");
   const nx = document.getElementById("tNext");
   nx.classList.remove("hide");
@@ -738,11 +760,14 @@ function renderStats(){
   document.getElementById("stStreak").innerHTML = streak() + "<small>天</small>";
 
   document.getElementById("secBars").innerHTML = SECTIONS.map((name,i)=>{
-    const p = Math.round(secMastered[i]/Math.max(1,secTotal[i])*100);
+    const total = Math.max(1, secTotal[i]);
+    const pLearn = Math.round(secLearned[i]/total*100);
+    const pMast = Math.round(secMastered[i]/total*100);
+    const fill = "linear-gradient(90deg, var(--ink) 0%, var(--ink) " + pMast + "%, #D6C7AC " + pMast + "%, #D6C7AC 100%)";
     return `<div class="srow">
       <span>${SHORT[i]}</span>
-      <span class="b"><i style="width:${p}%;background:var(--ink)"></i></span>
-      <span class="p">${secMastered[i]}/${secTotal[i]}</span>
+      <span class="b"><i style="width:${pLearn}%;background:${fill}"></i></span>
+      <span class="p">${secLearned[i]}·${secMastered[i]}/${secTotal[i]}</span>
     </div>`;
   }).join("");
 
@@ -933,6 +958,7 @@ if ("serviceWorker" in navigator &&
 
 /* ---------- 启动 ---------- */
 buildScopeChips();
+bindTestButtons();
 buildQueue();
 renderMeta();
 initSync();
